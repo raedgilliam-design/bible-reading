@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Daily Bible reading</title>
-<meta name="claude:search" content="A daily Bible reading page for Grant Horner's ten-list system. It shows today's ten chapters in five blocks, from Start of Day to Before Bed, moves on by itself each day and never runs out. Each chapter links to its text online and each block has one checkbox. Navy header over five soft colour bands. Also: Bible reading plan, Horner tracker, devotional checklist.">
+<meta name="claude:search" content="A daily Bible reading page with four readings in two sittings, I and II, drawn from four lists: Wisdom, The Evangelists, The Law and the Prophets, and The Epistles. It moves on by itself each day and never runs out. Each chapter links to its text online and each sitting has one checkbox. Navy header over two soft colour bands. Also: Bible reading plan, devotional checklist.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1624);--ink:light-dark(#1e293b,#eef2f7);--mut:light-dark(#55637a,#a9b6c9);--done:light-dark(#dcfce7,#17392a);--dink:light-dark(#4d7060,#93c4a8);
---c0:light-dark(#fdf1dc,#3a2f1c);--c1:light-dark(#e4eff9,#1b3048);--c2:light-dark(#ece8f7,#2d2847);--c3:light-dark(#fbe7e2,#42271f);--c4:light-dark(#e0f1ee,#173833)}
+--c0:light-dark(#fdf1dc,#3a2f1c);--c1:light-dark(#e4eff9,#1b3048)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
@@ -28,20 +28,22 @@ nav button{min-height:44px;padding:0 18px;background:none;border:1px solid #6474
 nav button:hover{background:#334155}
 </style>
 <header>
-<p>Grant Horner’s Daily Bible Reading Plan</p>
+<p>Daily Bible reading</p>
 <h1 id="date" aria-live="polite">&nbsp;</h1>
 <p id="sub">&nbsp;</p>
 <nav><button id="prev">Previous day</button><button id="now" hidden>Back to today</button><button id="next">Next day</button></nav>
 </header>
 <style>
-section{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:6px 24px;padding-block:22px;min-height:104px;transition:background .25s}
-label{display:flex;align-items:center;gap:18px;min-height:52px;cursor:pointer;font-size:21px}
+section{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:16px 24px;padding-block:44px;transition:background .25s}
+label{display:flex;align-items:center;gap:18px;min-height:52px;cursor:pointer;font-size:23px}
 input[type=checkbox]{appearance:none;flex:none;width:34px;height:34px;margin:0;border:2px solid var(--mut);border-radius:8px;background:var(--bg);cursor:pointer;display:grid;place-items:center}
 input[type=checkbox]:checked{background:#3f7d5c;border-color:#3f7d5c}
 input[type=checkbox]:checked::after{content:"";width:9px;height:17px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
-.r{display:flex;flex-wrap:wrap;gap:0 34px}
-.r a{display:inline-flex;align-items:center;min-height:44px;font-size:21px;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:var(--mut)}
+.r{display:grid;gap:22px}
+.r p{margin:0;color:var(--mut);font-style:italic;font-size:17px;line-height:1.3}
+.r a{display:inline-flex;align-items:center;min-height:44px;font-size:27px;line-height:1.2;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:var(--mut)}
 section.done{background:var(--done)!important;color:var(--dink)}
+.done p{color:inherit}
 .done a,.done span{text-decoration:line-through}
 @media(max-width:620px){section{grid-template-columns:minmax(0,1fr)}.r{padding-left:52px}}
 </style>
@@ -54,24 +56,19 @@ footer p{margin:10px 0 0;max-width:62ch}
 </style>
 <footer>
 <label>Begin on <input type="date" id="start" min="2000-01-01" max="2100-01-01"></label>
-<p>The readings change at 3 a.m., so a late Before Bed still counts for the same day. Chapters open on Bible.com in the ESV.</p>
+<p>The readings change at 3 a.m., so a late evening still counts for the same day. Chapters open on Bible.com in the ESV.</p>
 <p id="msg" role="status"></p>
 </footer>
 <script>
 {
-// One line per list, in the order they are read: [Bible.com code, name, chapters]
+// The four lists, in the order they are read. Each book is [Bible.com code, name, chapters]
 const LISTS=[
-[["PSA","Psalm",150]],
-[["MAT","Matthew",28],["MRK","Mark",16],["LUK","Luke",24],["JHN","John",21]],
-[["GEN","Genesis",50],["EXO","Exodus",40],["LEV","Leviticus",27],["NUM","Numbers",36],["DEU","Deuteronomy",34]],
-[["ROM","Romans",16],["1CO","1 Corinthians",16],["2CO","2 Corinthians",13],["GAL","Galatians",6],["EPH","Ephesians",6],["PHP","Philippians",4],["COL","Colossians",4],["HEB","Hebrews",13]],
-[["1TH","1 Thessalonians",5],["2TH","2 Thessalonians",3],["1TI","1 Timothy",6],["2TI","2 Timothy",4],["TIT","Titus",3],["PHM","Philemon",1],["JAS","James",5],["1PE","1 Peter",5],["2PE","2 Peter",3],["1JN","1 John",5],["2JN","2 John",1],["3JN","3 John",1],["JUD","Jude",1],["REV","Revelation",22]],
-[["JOB","Job",42],["ECC","Ecclesiastes",12],["SNG","Song of Solomon",8]],
-[["PRO","Proverbs",31]],
-[["JOS","Joshua",24],["JDG","Judges",21],["RUT","Ruth",4],["1SA","1 Samuel",31],["2SA","2 Samuel",24],["1KI","1 Kings",22],["2KI","2 Kings",25],["1CH","1 Chronicles",29],["2CH","2 Chronicles",36],["EZR","Ezra",10],["NEH","Nehemiah",13],["EST","Esther",10]],
-[["ISA","Isaiah",66],["JER","Jeremiah",52],["LAM","Lamentations",5],["EZK","Ezekiel",48],["DAN","Daniel",12],["HOS","Hosea",14],["JOL","Joel",3],["AMO","Amos",9],["OBA","Obadiah",1],["JON","Jonah",4],["MIC","Micah",7],["NAM","Nahum",3],["HAB","Habakkuk",3],["ZEP","Zephaniah",3],["HAG","Haggai",2],["ZEC","Zechariah",14],["MAL","Malachi",4]],
-[["ACT","Acts",28]]];
-const BLOCKS=["Start of Day","Before Work","Lunch / Post-Workout","End of Workday","Before Bed"];
+{"name":"Wisdom","books":[["PSA","Psalm",150],["PRO","Proverbs",31],["JOB","Job",42],["ECC","Ecclesiastes",12],["SNG","Song of Solomon",8]]},
+{"name":"The Evangelists","books":[["MAT","Matthew",28],["MRK","Mark",16],["LUK","Luke",24],["JHN","John",21],["ACT","Acts",28]]},
+{"name":"The Law & the Prophets","books":[["GEN","Genesis",50],["EXO","Exodus",40],["LEV","Leviticus",27],["NUM","Numbers",36],["DEU","Deuteronomy",34],["JOS","Joshua",24],["JDG","Judges",21],["RUT","Ruth",4],["1SA","1 Samuel",31],["2SA","2 Samuel",24],["1KI","1 Kings",22],["2KI","2 Kings",25],["1CH","1 Chronicles",29],["2CH","2 Chronicles",36],["EZR","Ezra",10],["NEH","Nehemiah",13],["EST","Esther",10],["ISA","Isaiah",66],["JER","Jeremiah",52],["LAM","Lamentations",5],["EZK","Ezekiel",48],["DAN","Daniel",12],["HOS","Hosea",14],["JOL","Joel",3],["AMO","Amos",9],["OBA","Obadiah",1],["JON","Jonah",4],["MIC","Micah",7],["NAM","Nahum",3],["HAB","Habakkuk",3],["ZEP","Zephaniah",3],["HAG","Haggai",2],["ZEC","Zechariah",14],["MAL","Malachi",4]]},
+{"name":"The Epistles","books":[["ROM","Romans",16],["1CO","1 Corinthians",16],["2CO","2 Corinthians",13],["GAL","Galatians",6],["EPH","Ephesians",6],["PHP","Philippians",4],["COL","Colossians",4],["1TH","1 Thessalonians",5],["2TH","2 Thessalonians",3],["1TI","1 Timothy",6],["2TI","2 Timothy",4],["TIT","Titus",3],["PHM","Philemon",1],["HEB","Hebrews",13],["JAS","James",5],["1PE","1 Peter",5],["2PE","2 Peter",3],["1JN","1 John",5],["2JN","2 John",1],["3JN","3 John",1],["JUD","Jude",1],["REV","Revelation",22]]}];
+// Two sittings; each reads the next two lists. The id keeps its ticks.
+const BLOCKS=["I","II"],IDS=["am","pm"];
 const DAY=864e5,$=i=>document.getElementById(i);
 const num=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/DAY};
 const iso=n=>new Date(n*DAY).toISOString().slice(0,10); // n is already a whole local calendar day
@@ -88,14 +85,14 @@ if(valid(store.get('start')))start=store.get('start');
 $('main').innerHTML=BLOCKS.map((b,i)=>`<section id="s${i}" style="background:var(--c${i})"><label><input type="checkbox" id="b${i}"><span>${b}</span></label><div class="r"></div></section>`).join('');
 
 const shown=()=>Math.max(view??today(),num(start));
-function paintTicks(){const k=iso(shown());BLOCKS.forEach((_,i)=>{const on=read(k+'-'+i)==='1';$('b'+i).checked=on;$('s'+i).classList.toggle('done',on)})}
+function paintTicks(){const k=iso(shown());BLOCKS.forEach((_,i)=>{const on=read(k+'-'+IDS[i])==='1';$('b'+i).checked=on;$('s'+i).classList.toggle('done',on)})}
 function paint(){
   const n=shown(),t=today(),i=n-num(start),home=Math.max(t,num(start));
   $('date').textContent=nice(n);
   $('sub').textContent='Day '+(i+1).toLocaleString('en-US')+(n===t?', today':n===t+1?', tomorrow':n===t-1?', yesterday':'');
   $('prev').hidden=i===0;$('now').hidden=n===home;$('now').textContent=home===t?'Back to today':'Back to Day 1';
   $('start').value=start;
-  BLOCKS.forEach((_,b)=>{$('s'+b).querySelector('.r').innerHTML=[0,1].map(j=>{const c=chapter(LISTS[2*b+j],i);return`<a href="https://www.bible.com/bible/59/${c.c}.${c.k}.ESV" target="_blank" rel="noopener">${c.b} ${c.k}</a>`}).join('')});
+  BLOCKS.forEach((_,b)=>{$('s'+b).querySelector('.r').innerHTML=[0,1].map(j=>{const l=LISTS[2*b+j],c=chapter(l.books,i);return`<div><p>${l.name.replace('&','&amp;')}</p><a href="https://www.bible.com/bible/59/${c.c}.${c.k}.ESV" target="_blank" rel="noopener">${c.b} ${c.k}</a></div>`}).join('')});
   paintTicks();watch();
 }
 // Ticks are stored privately per person, one small record per block per date.
@@ -108,9 +105,9 @@ let watching='';
 function watch(){
   const k=iso(shown());if(!base||watching===k)return;watching=k;
   subs.forEach(u=>u&&u());
-  subs=BLOCKS.map((_,i)=>{const id=k+'-'+i;return base.db.doc(base.path+id).onSnapshot(s=>{if(pend[id]||!s.exists)return;const v=s.data().on?'1':'0';mem[id]=v;store.set(id,v);paintTicks()},()=>{})});
+  subs=BLOCKS.map((_,i)=>{const id=k+'-'+IDS[i];return base.db.doc(base.path+id).onSnapshot(s=>{if(pend[id]||!s.exists)return;const v=s.data().on?'1':'0';mem[id]=v;store.set(id,v);paintTicks()},()=>{})});
 }
-BLOCKS.forEach((_,i)=>$('b'+i).addEventListener('change',e=>{const k=iso(shown())+'-'+i,v=e.target.checked?'1':'0';mem[k]=v;store.set(k,v);save(k,{on:v==='1'});paintTicks()}));
+BLOCKS.forEach((_,i)=>$('b'+i).addEventListener('change',e=>{const k=iso(shown())+'-'+IDS[i],v=e.target.checked?'1':'0';mem[k]=v;store.set(k,v);save(k,{on:v==='1'});paintTicks()}));
 $('prev').onclick=()=>{view=shown()-1;paint()};
 $('next').onclick=()=>{view=shown()+1;paint()};
 $('now').onclick=()=>{view=null;paint()};
